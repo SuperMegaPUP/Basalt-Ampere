@@ -90,6 +90,10 @@ public:
             o.engram_cache_rows = value.number;
             return true;
         }
+        if (row.id == model::Flag::ple_inflight) {
+            o.ple_inflight = (int) value.number;
+            return true;
+        }
         if (row.id != model::Flag::draft_experts) return false;
         o.draft_experts = (int) value.number;
         return true;
@@ -109,6 +113,10 @@ public:
         }
         if (o.engram_cache_rows < 0 || o.engram_cache_rows > UINT32_MAX) {
             basalt::log::error("basalt deepseek41", "--ple-row-cache must fit an unsigned 32-bit row count");
+            return 2;
+        }
+        if (o.ple_inflight < 1 || o.ple_inflight > 1024) {
+            basalt::log::error("basalt deepseek41", "--ple-inflight %d: 1 to 1024", o.ple_inflight);
             return 2;
         }
         if (o.draft_experts < 0 || o.draft_experts > 128 || o.draft_experts % 32 != 0) {

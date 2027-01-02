@@ -224,7 +224,7 @@ bool DsModel::load(core::LoadPlan& plan, bool ple_ram, std::string& err) {
                 err = "not enough RAM for --ple-row-cache";
                 return false;
             }
-            if (!engram_->open(e.path, e.file_offset, e.rows, 256, cache_rows, err, e.row_bytes)) return false;
+            if (!engram_->open(e.path, e.file_offset, e.rows, tiers_.ple_inflight, cache_rows, err, e.row_bytes)) return false;
         }
     }
     return true;
@@ -796,6 +796,8 @@ model::Result DsModel::plan(const model::LoadRequest& req, core::LoadPlan& reads
         return {model::Status::Error, "deepseek41: --ple-io " + req.ple_io + ": direct or ram"};
     if (req.ple_row_cache < 0 || req.ple_row_cache > UINT32_MAX)
         return {model::Status::Error, "deepseek41: --ple-row-cache must fit an unsigned 32-bit row count"};
+    if (req.ple_inflight < 1 || req.ple_inflight > 1024)
+        return {model::Status::Error, "deepseek41: --ple-inflight must be 1 to 1024"};
     std::string err;
     if (!open_pack(req.paths.front(), pack_, err)) return {model::Status::Error, "deepseek41: " + err};
     path_ = req.paths.front();
